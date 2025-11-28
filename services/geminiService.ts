@@ -54,7 +54,8 @@ export const analyzeTrade = async (trade: Trade): Promise<string> => {
 };
 
 export const generateJournalInsights = async (trades: Trade[]): Promise<string> => {
-  if (!API_KEY || trades.length === 0) return "No trades to analyze.";
+  if (!API_KEY) return "API Key is missing.";
+  if (trades.length === 0) return "No trades found to analyze.";
 
   // Summarize trades for the prompt to save tokens
   const tradeSummary = trades.slice(0, 50).map(t => 
@@ -62,14 +63,18 @@ export const generateJournalInsights = async (trades: Trade[]): Promise<string> 
   ).join('\n');
 
   const prompt = `
-    Analyze this list of recent trades. 
-    Identify patterns in wins vs losses across different asset classes. 
-    Are there specific setups that are performing poorly? 
-    Is there a bias towards Long or Short that isn't working?
-    Provide a bulleted list of 3 key actionable improvements.
-
+    You are a senior trading mentor. Analyze this list of recent trades to find strengths and weaknesses.
+    
     Trades:
     ${tradeSummary}
+
+    Task:
+    ${trades.length < 3 
+      ? "Provide a specific review of these few trades. Did they follow good risk/reward logic?" 
+      : "Identify patterns in wins vs losses across different asset classes. Are there specific setups performing poorly? Provide 3 key actionable improvements."
+    }
+    
+    Output Format: Markdown.
   `;
 
   try {

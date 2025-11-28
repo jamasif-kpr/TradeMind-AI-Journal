@@ -18,19 +18,27 @@ export enum AssetType {
   COMMODITIES = 'COMMODITIES'
 }
 
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  joinedDate: string;
+}
+
 export interface Trade {
   id: string;
+  userId: string; // Added to link trade to specific user
   symbol: string;
-  assetType: AssetType; // Added to distinguish calculation logic
+  assetType: AssetType;
   entryDate: string;
   type: TradeType;
   status: TradeStatus;
   entryPrice: number;
   exitPrice: number;
-  quantity: number; // Represents Lots for Forex, Shares for Stocks
-  contractSize: number; // Multiplier (e.g., 100000 for Std Forex Lot, 100 for Gold)
+  quantity: number; 
+  contractSize: number; 
   pnl: number;
-  pips?: number; // Added for Forex/Gold tracking
+  pips?: number; 
   setup: string;
   notes: string;
   aiAnalysis?: string;

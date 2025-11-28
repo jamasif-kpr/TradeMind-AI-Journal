@@ -31,7 +31,6 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, onAnalyzeJournal, isAnaly
     return { totalTrades, winRate, profitFactor, netPnL, bestTrade, worstTrade };
   }, [trades]);
 
-  // Prepare chart data (Cumulative PnL)
   const chartData = useMemo(() => {
     let cumulative = 0;
     return trades
@@ -39,7 +38,7 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, onAnalyzeJournal, isAnaly
       .map(t => {
         cumulative += t.pnl;
         return {
-          date: new Date(t.entryDate).toLocaleDateString(),
+          date: new Date(t.entryDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
           pnl: cumulative,
           rawPnl: t.pnl
         };
@@ -47,18 +46,22 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, onAnalyzeJournal, isAnaly
   }, [trades]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-white">Performance Overview</h2>
+    <div className="space-y-6 animate-fade-in pb-10">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+           <h2 className="text-3xl font-bold text-white tracking-tight">Dashboard</h2>
+           <p className="text-gray-400 text-sm mt-1">Real-time performance metrics</p>
+        </div>
         <button
           onClick={onAnalyzeJournal}
-          disabled={isAnalyzing || trades.length < 3}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-            isAnalyzing ? 'bg-slate-700 text-gray-400' : 'bg-trade-accent hover:bg-blue-600 text-white'
+          disabled={isAnalyzing || trades.length === 0}
+          className={`glass flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold transition-all hover:bg-white/10 ${
+            isAnalyzing ? 'opacity-70 cursor-wait' : trades.length === 0 ? 'opacity-50 cursor-not-allowed text-gray-500 border-gray-700' : 'text-trade-accent border-trade-accent/30'
           }`}
+          title={trades.length === 0 ? "Log at least one trade to generate analysis" : "Generate AI Insights"}
         >
-          <BrainCircuit size={18} />
-          {isAnalyzing ? 'Analyzing...' : 'AI Journal Review'}
+          <BrainCircuit size={18} className={isAnalyzing ? 'animate-pulse' : ''} />
+          {isAnalyzing ? 'Processing Journal...' : 'Generate AI Review'}
         </button>
       </div>
 
@@ -73,7 +76,7 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, onAnalyzeJournal, isAnaly
           title="Win Rate" 
           value={`${stats.winRate.toFixed(1)}%`} 
           icon={Activity}
-          subtext={`${stats.totalTrades} Trades`}
+          subtext={`${stats.totalTrades} Trades Executed`}
         />
         <StatsCard 
           title="Profit Factor" 
@@ -89,45 +92,51 @@ const Dashboard: React.FC<DashboardProps> = ({ trades, onAnalyzeJournal, isAnaly
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-trade-card border border-trade-border p-6 rounded-xl">
-          <h3 className="text-lg font-semibold text-white mb-6">Equity Curve</h3>
-          <div className="h-[300px] w-full">
+        <div className="lg:col-span-2 glass-high rounded-2xl p-6 shadow-xl">
+          <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+            <TrendingUp size={18} className="text-trade-accent" />
+            Equity Curve
+          </h3>
+          <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorPnl" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#2979FF" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#2979FF" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={12} tickFormatter={(val) => `$${val}`} tickLine={false} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} dy={10} />
+                <YAxis stroke="#64748b" fontSize={11} tickFormatter={(val) => `$${val}`} tickLine={false} axisLine={false} />
                 <Tooltip 
-                  contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#f8fafc' }}
+                  contentStyle={{ backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#f8fafc', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.5)' }}
                   itemStyle={{ color: '#3b82f6' }}
-                  formatter={(value: number) => [`$${value.toLocaleString()}`, 'Cumulative P&L']}
+                  cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 2 }}
                 />
-                <Area type="monotone" dataKey="pnl" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorPnl)" />
+                <Area type="monotone" dataKey="pnl" stroke="#2979FF" strokeWidth={3} fillOpacity={1} fill="url(#colorPnl)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="bg-trade-card border border-trade-border p-6 rounded-xl">
-          <h3 className="text-lg font-semibold text-white mb-6">Daily P&L</h3>
-          <div className="h-[300px] w-full">
+        <div className="glass-high rounded-2xl p-6 shadow-xl">
+          <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+            <BarChart3 size={18} className="text-trade-accent" />
+            Recent Performance
+          </h3>
+          <div className="h-[320px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData.slice(-10)}> {/* Last 10 trades/days */}
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} />
+              <BarChart data={chartData.slice(-10)} barSize={20}> 
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <XAxis dataKey="date" stroke="#64748b" fontSize={10} tickLine={false} axisLine={false} dy={10} />
                 <Tooltip 
-                   cursor={{fill: 'transparent'}}
-                   contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#f8fafc' }}
+                   cursor={{fill: 'rgba(255,255,255,0.05)'}}
+                   contentStyle={{ backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#f8fafc', borderRadius: '8px' }}
                 />
-                <Bar dataKey="rawPnl" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="rawPnl" radius={[4, 4, 4, 4]}>
                   {chartData.slice(-10).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.rawPnl >= 0 ? '#10b981' : '#ef4444'} />
+                    <Cell key={`cell-${index}`} fill={entry.rawPnl >= 0 ? '#00E676' : '#FF5252'} />
                   ))}
                 </Bar>
               </BarChart>

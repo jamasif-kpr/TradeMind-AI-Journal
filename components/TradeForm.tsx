@@ -10,6 +10,11 @@ interface TradeFormProps {
   onCancel: () => void;
 }
 
+const POPULAR_SYMBOLS = [
+  "XAUUSD", "GBPUSD", "GBPJPY", "EURUSD", "US30", "NAS100", "BTCUSD", "ETHUSD",
+  "USDJPY", "AUDUSD", "USDCAD", "SPX500", "GER40"
+];
+
 const TradeForm: React.FC<TradeFormProps> = ({ initialData, onSave, onCancel }) => {
   const [formData, setFormData] = useState<Partial<Trade>>({
     assetType: AssetType.FOREX,
@@ -149,6 +154,7 @@ const TradeForm: React.FC<TradeFormProps> = ({ initialData, onSave, onCancel }) 
 
     const tradeToSave: Trade = {
       id: initialData?.id || crypto.randomUUID(),
+      userId: initialData?.userId || '', // Placeholder, will be overwritten by parent
       symbol: formData.symbol!.toUpperCase(),
       assetType: formData.assetType || AssetType.FOREX,
       entryDate: formData.entryDate!,
@@ -211,11 +217,17 @@ const TradeForm: React.FC<TradeFormProps> = ({ initialData, onSave, onCancel }) 
               <div>
                 <label className="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Symbol</label>
                 <input 
-                  type="text" name="symbol" placeholder="e.g. XAUUSD, GBPUSD"
+                  type="text" name="symbol" placeholder="e.g. XAUUSD"
                   value={formData.symbol} onChange={handleChange}
+                  list="symbol-suggestions"
                   className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white focus:border-blue-500 outline-none uppercase font-mono"
                   required
                 />
+                <datalist id="symbol-suggestions">
+                  {POPULAR_SYMBOLS.map((s) => (
+                    <option key={s} value={s} />
+                  ))}
+                </datalist>
               </div>
             </div>
 
